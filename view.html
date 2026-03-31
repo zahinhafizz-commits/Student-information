@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="nav.js"></script>
+    <title>View Records</title>
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="card shadow-sm p-4">
+            <h3 class="mb-4">Registered Students</h3>
+            <table class="table table-striped table-hover border">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID Matrix</th>
+                        <th>Course</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const tableBody = document.getElementById('tableBody');
+
+        // Real-time listener for Firebase changes
+        db.collection("students").orderBy("timestamp", "desc").onSnapshot((querySnapshot) => {
+            tableBody.innerHTML = ""; 
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                const id = doc.id;
+                tableBody.innerHTML += `
+                    <tr>
+                        <td>${data.matrix}</td>
+                        <td>${data.course}</td>
+                        <td><button onclick="deleteDoc('${id}')" class="btn btn-sm btn-outline-danger">Delete</button></td>
+                    </tr>`;
+            });
+        });
+
+        function deleteDoc(id) {
+            if(confirm("Are you sure?")) {
+                db.collection("students").doc(id).delete();
+            }
+        }
+    </script>
+</body>
+</html>

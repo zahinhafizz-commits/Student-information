@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Experimental</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <script src="firebase-config.js"></script>
+</head>
+<body class="bg-light d-flex align-items-center vh-100">
+
+    <div class="container card shadow-sm p-4" style="max-width: 400px;">
+        <h2 class="text-center mb-4">Login</h2>
+        
+        <div class="mb-3">
+            <label>Email</label>
+            <input type="email" id="loginEmail" class="form-control" placeholder="Enter email">
+        </div>
+
+        <div class="mb-4">
+            <label>Password</label>
+            <input type="password" id="loginPass" class="form-control" placeholder="Enter password">
+        </div>
+
+        <button onclick="handleLogin()" id="loginBtn" class="btn btn-primary w-100">Sign In</button>
+        
+        <p class="mt-3 text-center small">
+            No account? <a href="register.html">Register here</a>
+        </p>
+    </div>
+
+    <script>
+        function handleLogin() {
+            const emailValue = document.getElementById('loginEmail').value;
+            const passValue = document.getElementById('loginPass').value;
+            const btn = document.getElementById('loginBtn');
+
+            if (!emailValue || !passValue) {
+                alert("Please fill in all fields.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Checking...";
+
+            // 1. Search the 'users' collection for the matching email
+            db.collection("users").where("email", "==", emailValue).get()
+            .then((querySnapshot) => {
+                if (querySnapshot.empty) {
+                    alert("User not found!");
+                    btn.disabled = false;
+                    btn.innerText = "Sign In";
+                } else {
+                    // 2. Loop through the results (usually just one)
+                    querySnapshot.forEach((doc) => {
+                        const userData = doc.data();
+                        
+                        // 3. Compare the typed password with the one in Firestore
+                        if (userData.password === passValue) {
+                            // Success! Save name to browser memory
+                            localStorage.setItem("userName", userData.fullName);
+                            window.location.href = "dashboard.html";
+                        } else {
+                            alert("Incorrect password!");
+                            btn.disabled = false;
+                            btn.innerText = "Sign In";
+                        }
+                    });
+                }
+            })
+            .catch((error) => {
+                console.error("Database error:", error);
+                alert("Error connecting to database.");
+                btn.disabled = false;
+                btn.innerText = "Sign In";
+            });
+        }
+    </script>
+</body>
+</html>
